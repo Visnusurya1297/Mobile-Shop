@@ -150,28 +150,63 @@ router.delete('/admins/:id', requireAuth, requireSuperAdmin, async (req, res) =>
   res.json({ message: 'Admin removed' });
 });
 
+
 router.get('/settings', async (_req, res) => {
-  const settings = (await Settings.findOne()) || (await Settings.create({}));
+  const settings = await Settings.findOne() || await Settings.create({});
   res.json(settings);
 });
 
 router.put('/settings', requireAuth, requireSuperAdmin, async (req, res) => {
   const shopName = cleanText(req.body.shopName, 80);
-  if (!shopName) return res.status(400).json({ message: 'Shop name is required' });
+
+  if (!shopName) {
+    return res.status(400).json({
+      message: 'Shop name is required',
+    });
+  }
+
+  const logoUrl = String(req.body.logoUrl || '').trim();
+
+  // Allow an empty logo or a supported image data URL.
+  if (
+    logoUrl &&
+    !/^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(logoUrl)
+  ) {
+    return res.status(400).json({
+      message: 'Invalid logo image format',
+    });
+  }
+
+  // Maximum Base64 data URL length for approximately 2 MB.
+  if (logoUrl.length > 2800000) {
+    return res.status(400).json({
+      message: 'Logo image is too large. Maximum size is 2 MB',
+    });
+  }
+
   const payload = {
     shopName,
-    logoUrl: cleanText(req.body.logoUrl, 2800000),
+    logoUrl,
     address: cleanText(req.body.address, 300),
     phone: cleanText(req.body.phone, 30),
     email: cleanText(req.body.email, 120),
     gstin: cleanText(req.body.gstin, 20).toUpperCase(),
-    thankYouMessage: cleanText(req.body.thankYouMessage, 200) || 'Thank you for shopping with us.',
+    thankYouMessage:
+      cleanText(req.body.thankYouMessage, 200) ||
+      'Thank you for shopping with us.',
   };
-  const settings = await Settings.findOneAndUpdate({}, payload, {
-    new: true,
-    upsert: true,
-    setDefaultsOnInsert: true,
-  });
+
+  const settings = await Settings.findOneAndUpdate(
+    {},
+    { $set: payload },
+    {
+      new: true,
+      upsert: true,
+      setDefaultsOnInsert: true,
+      runValidators: true,
+    }
+  );
+
   res.json(settings);
 });
 
