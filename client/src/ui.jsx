@@ -61,3 +61,19 @@ export function Empty({ title, text }) {
     </div>
   );
 }
+
+export function PageLoader({ label = 'Loading data…' }) {
+  return <div className="page-loader" role="status"><span className="loader-spinner" />{label}</div>;
+}
+
+export function ConfirmDialog({ title = 'Are you sure?', message, confirmLabel = 'Confirm', onConfirm, onCancel, danger = false }) {
+  return (
+    <div className="modal-backdrop confirm-backdrop" onMouseDown={onCancel}>
+      <div className="modal confirm-modal" role="alertdialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}>
+        <div className="modal-head"><h2>{title}</h2><button className="icon-btn" type="button" onClick={onCancel} aria-label="Close">×</button></div>
+        <p>{message}</p>
+        <div className="form-actions"><button className="btn ghost" type="button" onClick={onCancel}>Cancel</button><button className={`btn ${danger ? 'danger' : 'primary'}`} type="button" onClick={onConfirm}>{confirmLabel}</button></div>
+      </div>
+    </div>
+  );
+}

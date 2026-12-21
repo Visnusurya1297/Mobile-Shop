@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { initials } from './format';
 import { useAuth, useSettings } from './context';
+import { ConfirmDialog } from './ui';
 
 const links = [
   { to: '/dashboard', label: 'Overview', permission: 'super' },
@@ -18,6 +19,7 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const { settings } = useSettings();
   const [open, setOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const shopName = settings?.shopName || 'Mobile Shop';
@@ -47,20 +49,18 @@ export default function Layout() {
         <div className="side-foot">
           <div>
             <strong>{user?.name || 'Super Admin'}</strong>
-            <span>{user?.role === 'superadmin' ? 'Super admin' : 'Admin'}</span>
+            {user?.role !== 'superadmin' ? <span>Admin</span> : null}
           </div>
           <button
             className="btn ghost light"
             type="button"
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
+            onClick={() => setConfirmSignOut(true)}
           >
             Sign out
           </button>
         </div>
       </aside>
+      {confirmSignOut ? <ConfirmDialog title="Sign out?" message="Are you sure you want to sign out of this account?" confirmLabel="Sign out" onCancel={() => setConfirmSignOut(false)} onConfirm={() => { setConfirmSignOut(false); logout(); navigate('/login'); }} danger /> : null}
       {open ? <button className="scrim" type="button" aria-label="Close menu" onClick={() => setOpen(false)} /> : null}
       <div className="main">
         <div className="mobile-bar">

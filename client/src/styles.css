@@ -460,3 +460,38 @@ input:focus,select:focus,textarea:focus { border-color:#8174ed; box-shadow:0 0 0
   .invoice-logo { width:62px!important; height:62px!important; }
   .thanks { margin-top:18px!important; text-align:center!important; }
 }
+
+/* Navigation, inventory editing and feedback refinements */
+.side { overflow-y:auto; overflow-x:hidden; min-height:0; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#7770b8 transparent; }
+.side-foot { margin-top:auto; padding-top:22px; flex-shrink:0; }
+.menu { flex:0 0 auto; }
+.stock-row { gap:14px; }
+.stock-product { flex:1 1 220px; min-width:0; }
+.stock-product strong,.stock-product small { display:block; }
+.stock-edit { display:flex; align-items:center; gap:8px; }
+.stock-edit input { width:100px; min-width:80px; }
+.page-loader { display:flex; align-items:center; justify-content:center; gap:11px; min-height:110px; color:var(--muted); font-weight:700; }
+.loader-spinner { width:22px; height:22px; border:3px solid #e6e4fb; border-top-color:var(--brand); border-radius:50%; animation:shop-spin .75s linear infinite; }
+@keyframes shop-spin { to { transform:rotate(360deg); } }
+.confirm-modal { width:min(440px,100%); }
+.confirm-modal > p { color:var(--muted); line-height:1.6; margin:8px 0 18px; }
+.confirm-modal .form-actions { justify-content:flex-end; }
+@media(max-width:760px) { .side { position:fixed; z-index:50; left:0; top:0; bottom:0; height:100dvh; transform:translateX(-105%); transition:transform .22s ease; } .side.open { transform:translateX(0); } .stock-row { align-items:flex-start; } .stock-edit { width:100%; } }
+
+/* Keep invoice content as the only printable page content. */
+@media print {
+  @page { size:A4 portrait; margin:10mm; }
+  html, body, #root { width:100%!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; background:#fff!important; }
+  body * { visibility:hidden!important; }
+  .print-sheet, .print-sheet * { visibility:visible!important; }
+  .print-sheet { position:absolute!important; left:0!important; top:0!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; break-inside:auto!important; page-break-inside:auto!important; }
+  .modal-backdrop,.invoice-modal,.modal { position:static!important; inset:auto!important; display:block!important; width:100%!important; max-width:none!important; height:auto!important; max-height:none!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; box-shadow:none!important; border:0!important; background:#fff!important; }
+  .no-print { display:none!important; }
+  .invoice-scroll { width:100%!important; max-width:none!important; overflow:visible!important; }
+  .invoice-table { width:100%!important; min-width:0!important; table-layout:fixed!important; break-inside:auto!important; }
+  .invoice-table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+  .invoice-table th,.invoice-table td { padding:5px 4px!important; font-size:8pt!important; overflow-wrap:anywhere!important; }
+  .invoice-table th:first-child,.invoice-table td:first-child { width:32%!important; }
+  .totals { width:60%!important; margin:12px 0 0 auto!important; }
+  .thanks { margin-top:14px!important; }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { inr, when } from '../format';
-import { Alert, Empty, PageHead } from '../ui';
+import { Alert, Empty, PageHead, PageLoader } from '../ui';
 import InvoiceModal from '../InvoiceModal';
 
 const periods = [
@@ -37,7 +37,7 @@ export default function Reports() {
           </button>
         ))}
       </div>
-      {!report ? <p className="muted">Loading sales…</p> : null}
+      {!report && !error ? <PageLoader label="Loading sales report…" /> : null}
       {report ? (
         <>
           <div className="stats">

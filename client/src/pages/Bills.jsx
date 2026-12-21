@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { inr, when } from '../format';
-import { Alert, Empty, PageHead } from '../ui';
+import { Alert, Empty, PageHead, PageLoader } from '../ui';
 import InvoiceModal from '../InvoiceModal';
 
 export default function Bills() {
@@ -9,13 +9,13 @@ export default function Bills() {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const handle = setTimeout(() => {
       const path = query.trim() ? `/api/bills?q=${encodeURIComponent(query.trim())}` : '/api/bills';
-      api(path)
-        .then(setBills)
-        .catch((err) => setError(err.message));
+      setLoading(true);
+      api(path).then(setBills).catch((err) => setError(err.message)).finally(() => setLoading(false));
     }, 200);
     return () => clearTimeout(handle);
   }, [query]);
@@ -28,8 +28,9 @@ export default function Bills() {
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search bill no, name, or phone" />
       </div>
       <div className="panel">
-        {bills.length === 0 ? <Empty title="No bills found" text="Generated bills are listed here." /> : null}
-        {bills.map((bill) => (
+        {loading ? <PageLoader label="Loading bills…" /> : null}
+        {!loading && bills.length === 0 ? <Empty title="No bills found" text="Generated bills are listed here." /> : null}
+        {!loading && bills.map((bill) => (
           <button className="list-row" type="button" key={bill._id} onClick={() => setSelected(bill)}>
             <span>
               <strong>{bill.billNo}</strong>

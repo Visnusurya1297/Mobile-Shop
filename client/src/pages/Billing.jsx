@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { inr, roundMoney, splitTax } from '../format';
-import { Alert, Empty, PageHead, StockBadge } from '../ui';
+import { Alert, Empty, PageHead, PageLoader, StockBadge } from '../ui';
 import InvoiceModal from '../InvoiceModal';
 
 const payments = ['Cash', 'UPI', 'Card', 'Bank Transfer'];
@@ -18,11 +18,10 @@ export default function Billing() {
   const [saving, setSaving] = useState(false);
   const [bill, setBill] = useState(null);
   const [autoPrint, setAutoPrint] = useState(false);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
-    api('/api/products')
-      .then(setProducts)
-      .catch((err) => setError(err.message));
+    api('/api/products').then(setProducts).catch((err) => setError(err.message)).finally(() => setLoadingProducts(false));
   }, []);
 
   const visible = products.filter((product) => {
@@ -107,8 +106,9 @@ export default function Billing() {
           <div className="billing-panel-heading"><div><span className="section-kicker">PRODUCT LIBRARY</span><h2>Choose a device</h2></div><span className="catalog-count">{visible.length} products</span></div>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search product or variant" />
           <div className="catalog">
-            {visible.length === 0 ? <Empty title="No matching products" text="Try another name, or add the product first." /> : null}
-            {visible.map((product) => (
+            {loadingProducts ? <PageLoader label="Loading product catalogue…" /> : null}
+            {!loadingProducts && visible.length === 0 ? <Empty title="No matching products" text="Try another name, or add the product first." /> : null}
+            {!loadingProducts && visible.map((product) => (
               <article key={product._id} className="catalog-item">
                 <div>
                   <strong>{product.name}</strong>

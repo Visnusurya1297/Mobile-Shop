@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { inr } from '../format';
-import { Alert, Empty, Modal, PageHead, StockBadge } from '../ui';
+import { Alert, ConfirmDialog, Empty, Modal, PageHead, PageLoader, StockBadge } from '../ui';
 
 const categories = ['Mobile', 'Tablet', 'Audio', 'Accessory', 'Smartwatch', 'Spare'];
 
@@ -20,10 +20,13 @@ export default function Products() {
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [pendingRemove, setPendingRemove] = useState(null);
 
   async function load() {
-    const rows = await api('/api/products');
-    setProducts(rows);
+    setLoading(true);
+    try { const rows = await api('/api/products'); setProducts(rows); }
+    finally { setLoading(false); }
   }
 
   useEffect(() => {
@@ -92,14 +95,16 @@ export default function Products() {
     }
   }
 
-  async function removeProduct(product) {
-    if (!window.confirm(`Remove ${product.name}? Old bills will stay as they are.`)) return;
+  async function removeProduct() {
+    if (!pendingRemove) return;
     setError('');
     try {
-      await api(`/api/products/${product._id}`, { method: 'DELETE' });
+      await api(`/api/products/${pendingRemove._id}`, { method: 'DELETE' });
+      setPendingRemove(null);
       await load();
     } catch (err) {
       setError(err.message);
+      setPendingRemove(null);
     }
   }
 
@@ -128,7 +133,7 @@ export default function Products() {
           ))}
         </div>
       </div>
-      {visible.length === 0 ? (
+      {loading ? <PageLoader label="Loading products…" /> : visible.length === 0 ? (
         <Empty title="No products" text="Add a product with its storage, colour, or other variants." />
       ) : (
         <div className="product-grid">
@@ -144,7 +149,7 @@ export default function Products() {
                   <button className="btn ghost" type="button" onClick={() => editProduct(product)}>
                     Edit
                   </button>
-                  <button className="btn danger" type="button" onClick={() => removeProduct(product)}>
+                  <button className="btn danger" type="button" onClick={() => setPendingRemove(product)}>
                     Delete
                   </button>
                 </div>
@@ -167,6 +172,7 @@ export default function Products() {
         </div>
       )}
 
+      {pendingRemove ? <ConfirmDialog title="Remove product?" message={`Remove ${pendingRemove.name}? Existing bills will remain unchanged.`} confirmLabel="Remove product" onCancel={() => setPendingRemove(null)} onConfirm={removeProduct} danger /> : null}
       {form ? (
         <Modal title={form._id ? 'Edit product' : 'Add product'} onClose={() => setForm(null)}>
           <form className="stack" onSubmit={saveProduct}>

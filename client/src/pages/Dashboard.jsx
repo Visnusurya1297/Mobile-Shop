@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../context';
 import { inr, when } from '../format';
-import { Alert, Empty, PageHead, StockBadge } from '../ui';
+import { Alert, Empty, PageHead, PageLoader, StockBadge } from '../ui';
 import InvoiceModal from '../InvoiceModal';
 
 const cards = [
@@ -13,6 +14,7 @@ const cards = [
 ];
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [bill, setBill] = useState(null);
@@ -31,7 +33,7 @@ export default function Dashboard() {
         </Link>
       </PageHead>
       <Alert message={error} />
-      {!data ? <p className="muted">Loading sales…</p> : null}
+      {!data && !error ? <PageLoader label="Loading dashboard…" /> : null}
       {data ? (
         <>
           <div className="stats">
@@ -84,7 +86,7 @@ export default function Dashboard() {
             <section className="panel">
               <div className="panel-head">
                 <h2>Low stock</h2>
-                <Link to="/stock">Update stock</Link>
+                {user?.role === 'superadmin' ? <Link to="/stock">Update stock</Link> : null}
               </div>
               {data.stock.lowItems.length === 0 ? (
                 <Empty title="Stock looks good" text="Nothing is at 3 or below." />
