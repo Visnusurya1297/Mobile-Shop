@@ -50,7 +50,7 @@ export default function Login() {
         <button className="btn primary full" type="submit" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="hint">Sign in with the credentials provided by your super admin.</p>
+        <p className="hint">Sign in with your credentials.</p>
       </form>
     </div>
   );
