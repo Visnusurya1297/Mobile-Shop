@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { initials } from './format';
 import { useAuth, useSettings } from './context';
-import { ConfirmDialog } from './ui';
 
 const links = [
   { to: '/dashboard', label: 'Overview', permission: 'super' },
@@ -19,7 +18,7 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const { settings } = useSettings();
   const [open, setOpen] = useState(false);
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [confirmSignout, setConfirmSignout] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const shopName = settings?.shopName || 'Mobile Shop';
@@ -54,18 +53,20 @@ export default function Layout() {
           <button
             className="btn ghost light"
             type="button"
-            onClick={() => setConfirmSignOut(true)}
+            onClick={() => {
+              setConfirmSignout(true);
+            }}
           >
             Sign out
           </button>
         </div>
       </aside>
-      {confirmSignOut ? <ConfirmDialog title="Sign out?" message="Are you sure you want to sign out of this account?" confirmLabel="Sign out" onCancel={() => setConfirmSignOut(false)} onConfirm={() => { setConfirmSignOut(false); logout(); navigate('/login'); }} danger /> : null}
       {open ? <button className="scrim" type="button" aria-label="Close menu" onClick={() => setOpen(false)} /> : null}
+      {confirmSignout ? <div className="toast-stack"><div className="toast-card confirm"><strong>Sign out?</strong><p>Are you sure you want to sign out?</p><div className="toast-actions"><button className="btn ghost" type="button" onClick={() => setConfirmSignout(false)}>Cancel</button><button className="btn danger" type="button" onClick={() => { logout(); navigate('/login'); }}>Sign out</button></div></div></div> : null}
       <div className="main">
         <div className="mobile-bar">
-          <button className="btn ghost" type="button" onClick={() => setOpen(true)}>
-            Menu
+          <button className="mobile-menu-btn" type="button" onClick={() => setOpen(true)} aria-label="Open navigation menu" aria-expanded={open}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
           <strong>{shopName}</strong>
         </div>

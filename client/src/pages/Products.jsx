@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { inr } from '../format';
-import { Alert, ConfirmDialog, Empty, Modal, PageHead, PageLoader, StockBadge } from '../ui';
+import { Alert, Empty, Modal, PageHead, StockBadge } from '../ui';
 
 const categories = ['Mobile', 'Tablet', 'Audio', 'Accessory', 'Smartwatch', 'Spare'];
 
@@ -20,13 +20,12 @@ export default function Products() {
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [pendingRemove, setPendingRemove] = useState(null);
+  const [toast, setToast] = useState('');
+  const [confirmProduct, setConfirmProduct] = useState(null);
 
   async function load() {
-    setLoading(true);
-    try { const rows = await api('/api/products'); setProducts(rows); }
-    finally { setLoading(false); }
+    const rows = await api('/api/products');
+    setProducts(rows);
   }
 
   useEffect(() => {
@@ -88,6 +87,7 @@ export default function Products() {
       else await api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
       setForm(null);
       await load();
+      setToast(form._id ? 'Product updated successfully' : 'Product created successfully');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -95,17 +95,15 @@ export default function Products() {
     }
   }
 
-  async function removeProduct() {
-    if (!pendingRemove) return;
+  async function removeProduct(product) {
     setError('');
     try {
-      await api(`/api/products/${pendingRemove._id}`, { method: 'DELETE' });
-      setPendingRemove(null);
+      await api(`/api/products/${product._id}`, { method: 'DELETE' });
       await load();
+      setToast(`${product.name} removed successfully`);
     } catch (err) {
       setError(err.message);
-      setPendingRemove(null);
-    }
+    } finally { setConfirmProduct(null); }
   }
 
   return (
@@ -133,7 +131,7 @@ export default function Products() {
           ))}
         </div>
       </div>
-      {loading ? <PageLoader label="Loading products…" /> : visible.length === 0 ? (
+      {visible.length === 0 ? (
         <Empty title="No products" text="Add a product with its storage, colour, or other variants." />
       ) : (
         <div className="product-grid">
@@ -149,7 +147,7 @@ export default function Products() {
                   <button className="btn ghost" type="button" onClick={() => editProduct(product)}>
                     Edit
                   </button>
-                  <button className="btn danger" type="button" onClick={() => setPendingRemove(product)}>
+                  <button className="btn danger" type="button" onClick={() => setConfirmProduct(product)}>
                     Delete
                   </button>
                 </div>
@@ -172,7 +170,8 @@ export default function Products() {
         </div>
       )}
 
-      {pendingRemove ? <ConfirmDialog title="Remove product?" message={`Remove ${pendingRemove.name}? Existing bills will remain unchanged.`} confirmLabel="Remove product" onCancel={() => setPendingRemove(null)} onConfirm={removeProduct} danger /> : null}
+      {toast ? <div className="toast-stack"><div className="toast-card success">{toast}<button className="icon-btn" type="button" aria-label="Dismiss" onClick={() => setToast('')}>×</button></div></div> : null}
+      {confirmProduct ? <div className="toast-stack"><div className="toast-card confirm"><strong>Delete product?</strong><p>Remove {confirmProduct.name}? Old bills will stay as they are.</p><div className="toast-actions"><button className="btn ghost" type="button" onClick={() => setConfirmProduct(null)}>Cancel</button><button className="btn danger" type="button" onClick={() => removeProduct(confirmProduct)}>Delete</button></div></div></div> : null}
       {form ? (
         <Modal title={form._id ? 'Edit product' : 'Add product'} onClose={() => setForm(null)}>
           <form className="stack" onSubmit={saveProduct}>
